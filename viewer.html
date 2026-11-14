@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>MP4 Metadata Viewer</title>
+</head>
+<body>
+  <header>
+    <h1>MP4 Metadata Viewer</h1>
+    <p>Файл читается локально в браузере и никуда не отправляется.</p>
+  </header>
+  <label id="drop" class="drop">
+    <input type="file" id="file" accept=".mp4,.m4v,.m4a,.mov,.3gp,.3g2,video/mp4,audio/mp4,video/quicktime" multiple hidden>
+    <span>Перетащите .mp4 сюда или нажмите, чтобы выбрать файл</span>
+  </label>
+  <main id="out"></main>
+  <script type="module" src="/src/viewer/main.ts"></script>
+</body>
+</html>

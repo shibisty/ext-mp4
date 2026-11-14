@@ -1,0 +1,23 @@
+:root { --bg:#fff; --fg:#1d1d1f; --mut:#6b7280; --line:#e5e7eb; --card:#f8f9fb; --acc:#2563eb; }
+@media (prefers-color-scheme: dark) { :root { --bg:#16181d; --fg:#e8eaed; --mut:#9aa0a6; --line:#2e3238; --card:#1e2127; --acc:#6ea8fe; } }
+* { box-sizing: border-box; }
+body { margin:0 auto; max-width:1100px; padding:24px 16px 64px; background:var(--bg); color:var(--fg); font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+h1 { margin:0 0 4px; font-size:24px; } header p { margin:0 0 16px; color:var(--mut); }
+h2 { font-size:18px; margin:0 0 4px; word-break:break-all; } h3 { font-size:15px; margin:20px 0 8px; }
+.drop { display:block; border:2px dashed var(--line); border-radius:12px; padding:28px; text-align:center; color:var(--mut); cursor:pointer; transition:.15s; }
+.drop:hover, .drop.over { border-color:var(--acc); color:var(--acc); background:var(--card); }
+.card { margin-top:20px; border:1px solid var(--line); border-radius:12px; padding:16px; background:var(--card); }
+.err { color:#dc2626; } .mut { color:var(--mut); }
+table.kv { border-collapse:collapse; width:100%; background:var(--bg); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+table.kv td { padding:5px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+table.kv tr:last-child td { border-bottom:0; }
+table.kv td:first-child { width:260px; color:var(--mut); } table.kv td:last-child { word-break:break-word; white-space:pre-wrap; }
+.btns { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+button { font:inherit; padding:5px 12px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--fg); cursor:pointer; }
+button:hover { border-color:var(--acc); color:var(--acc); }
+details.box { margin:2px 0 2px 16px; border-left:2px solid var(--line); padding-left:8px; }
+details.box > summary { cursor:pointer; padding:2px 0; }
+details.box > summary .t { color:var(--acc); font-weight:600; } .d { margin-left:6px; } .m { color:var(--mut); font-size:12px; margin-left:8px; }
+.body { margin:4px 0 8px; } pre { margin:6px 0; padding:8px; background:var(--bg); border:1px solid var(--line); border-radius:6px; max-height:260px; overflow:auto; font-size:12px; white-space:pre-wrap; word-break:break-all; }
+img.cover { max-width:240px; max-height:240px; border-radius:8px; display:block; margin-top:4px; }
+#tree > details.box { margin-left:0; }
