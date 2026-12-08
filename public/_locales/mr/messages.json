@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "MP4 Metadata Viewer"
+  },
+  "extDescription": {
+    "message": "MP4, MOV, M4A आणि 3GP फाइल्सचा सर्व मेटाडेटा स्थानिकपणे वाचतो आणि दाखवतो, कुठेही अपलोड न करता."
+  },
+  "actionTitle": {
+    "message": "MP4 Metadata Viewer उघडा"
+  }
+}

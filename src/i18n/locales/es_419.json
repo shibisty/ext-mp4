@@ -1,0 +1,14 @@
+{
+ "Also after mouse clicks, not only with the keyboard.": "También después de hacer clic con el mouse, no solo con el teclado.",
+ "Frame rate": "Velocidad de cuadros",
+ "Frames": "Cuadros",
+ "Frames per sample": "Cuadros por muestra",
+ "HD video": "Video HD",
+ "Key frames": "Cuadros clave",
+ "Media data (frames/sound)": "Datos multimedia (cuadros/sonido)",
+ "No video at hand? The sample shows what the viewer can read.": "¿No tienes un video a mano? El ejemplo muestra lo que el visor puede leer.",
+ "One block per track: codec, resolution, frame rate, sample rate and bitrate.": "Un bloque por pista: códec, resolución, velocidad de cuadros, frecuencia de muestreo y tasa de bits.",
+ "Video": "Video",
+ "Video header": "Encabezado de video",
+ "{size}; frame data is not read": "{size}; los datos de los cuadros no se leen"
+}

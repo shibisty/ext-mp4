@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "MP4 Metadata Viewer"
+  },
+  "extDescription": {
+    "message": "MP4, MOV, M4A ও 3GP ফাইলের সব মেটাডেটা লোকালি পড়ে দেখায়, কোথাও আপলোড না করে।"
+  },
+  "actionTitle": {
+    "message": "MP4 Metadata Viewer খুলুন"
+  }
+}

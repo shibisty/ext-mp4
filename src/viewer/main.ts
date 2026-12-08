@@ -12,7 +12,7 @@ import { TOUR_STEPS } from './tour-steps';
 import { startTour, tourActive } from './tour';
 
 // Settings first, so the page is drawn in the right language, size and colors.
-applySettings(loadSettings());
+await applySettings(loadSettings());
 
 const out = document.getElementById('out') as HTMLElement;
 const drop = document.getElementById('drop') as HTMLElement;
@@ -95,7 +95,7 @@ langSel.addEventListener('change', () => {
   const s = loadSettings();
   const next = { ...s, lang: langSel.value as LangPref };
   saveSettings(next);
-  applySettings(next);
+  void applySettings(next);
 });
 document.getElementById('btnA11y')!.addEventListener('click', () => void openA11yDialog({ onTour: tour }));
 document.getElementById('btnTour')!.addEventListener('click', tour);

@@ -41,13 +41,14 @@ describe('accessibility dialog', () => {
     expect(loadSettings().a11y).toMatchObject({ textSize: 1.3, contrast: true });
   });
 
-  it('switching the language rebuilds the dialog in that language', () => {
+  it('switching the language rebuilds the dialog in that language', async () => {
     void openA11yDialog();
     const lang = dlg().querySelector<HTMLSelectElement>('#a11yLang')!;
     lang.value = 'uk';
     lang.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(dlg().querySelector('h2')?.textContent).toBe('Налаштування доступності'));
     expect(getLang()).toBe('uk');
-    expect(dlg().querySelector('h2')?.textContent).toBe('Налаштування доступності');
+    expect(document.activeElement?.id).toBe('a11yLang');
     expect(loadSettings().lang).toBe('uk');
   });
 

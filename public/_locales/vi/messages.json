@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "MP4 Metadata Viewer"
+  },
+  "extDescription": {
+    "message": "Đọc và hiển thị cục bộ mọi siêu dữ liệu của tệp MP4, MOV, M4A và 3GP mà không tải lên bất kỳ đâu."
+  },
+  "actionTitle": {
+    "message": "Mở MP4 Metadata Viewer"
+  }
+}

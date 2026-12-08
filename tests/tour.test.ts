@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { setLang } from '../src/i18n';
+import { setLang, useLang } from '../src/i18n';
 import { startTour, tourActive } from '../src/viewer/tour';
 import type { TourStep } from '../src/viewer/tour';
 import { TOUR_STEPS } from '../src/viewer/tour-steps';
@@ -62,6 +62,23 @@ describe('tour engine', () => {
     expect(document.activeElement).toBe(start);
   });
 
+  it('arrows are mirrored in right-to-left languages', async () => {
+    document.documentElement.dir = 'rtl';
+    try {
+      const tour = startTour(steps);
+      await tick();
+      key('ArrowLeft');
+      await tick();
+      expect(title()).toBe('Tour');
+      key('ArrowRight');
+      await tick();
+      expect(title()).toBe('Open files');
+      tour.close();
+    } finally {
+      document.documentElement.dir = 'ltr';
+    }
+  });
+
   it('page keys do not leak while the tour is open', async () => {
     const pageKey = vi.fn();
     document.addEventListener('keydown', pageKey);
@@ -95,7 +112,7 @@ describe('tour engine', () => {
   });
 
   it('is translated', async () => {
-    setLang('ru');
+    await useLang('ru');
     const tour = startTour(steps);
     await tick();
     expect(title()).toBe('Открыть файлы');

@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "MP4 Metadata Viewer"
+  },
+  "extDescription": {
+    "message": "Citește și afișează local toate metadatele fișierelor MP4, MOV, M4A și 3GP, fără a le încărca nicăieri."
+  },
+  "actionTitle": {
+    "message": "Deschide MP4 Metadata Viewer"
+  }
+}

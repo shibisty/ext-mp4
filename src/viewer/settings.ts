@@ -2,7 +2,7 @@
  * User settings: interface language and accessibility options.
  * Kept in localStorage so they can be applied synchronously before the page renders.
  */
-import { isLang, resolveLang, setLang } from '../i18n';
+import { isLang, resolveLang, useLang } from '../i18n';
 import type { LangPref } from '../i18n';
 
 export const TEXT_SIZES = [1, 1.15, 1.3, 1.5, 1.75] as const;
@@ -85,16 +85,18 @@ export function saveSettings(s: Settings): void {
   }
 }
 
-/** Apply the settings to the page: classes and `--fs` on <html>, and the UI language. */
-export function applySettings(s: Settings, root: HTMLElement = document.documentElement): void {
+/**
+ * Apply the settings to the page: classes and `--fs` on <html> at once, then the UI language
+ * (its dictionary may have to be loaded first).
+ */
+export async function applySettings(s: Settings, root: HTMLElement = document.documentElement): Promise<void> {
   const a = s.a11y;
   root.style.setProperty('--fs', String(a.textSize));
   root.classList.toggle('hc', a.contrast);
   root.classList.toggle('rf', a.readableFont);
   root.classList.toggle('rm', a.reduceMotion);
   root.classList.toggle('fr', a.focusRing);
-  setLang(resolveLang(s.lang));
-  root.lang = resolveLang(s.lang);
+  await useLang(resolveLang(s.lang));
 }
 
 export function isOnboarded(): boolean {

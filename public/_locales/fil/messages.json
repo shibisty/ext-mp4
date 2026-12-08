@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "MP4 Metadata Viewer"
+  },
+  "extDescription": {
+    "message": "Binabasa at ipinapakita nang lokal ang lahat ng metadata ng mga MP4, MOV, M4A at 3GP file, nang hindi ina-upload kahit saan."
+  },
+  "actionTitle": {
+    "message": "Buksan ang MP4 Metadata Viewer"
+  }
+}

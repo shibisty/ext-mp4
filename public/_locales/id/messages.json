@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "MP4 Metadata Viewer"
+  },
+  "extDescription": {
+    "message": "Membaca dan menampilkan semua metadata file MP4, MOV, M4A, dan 3GP secara lokal, tanpa mengunggahnya ke mana pun."
+  },
+  "actionTitle": {
+    "message": "Buka MP4 Metadata Viewer"
+  }
+}

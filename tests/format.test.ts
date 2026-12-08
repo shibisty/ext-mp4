@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { setLang } from '../src/i18n';
+import { setLang, useLang } from '../src/i18n';
 import { EPOCH, fmtBytes, fmtDate, fmtDur, lang } from '../src/parser/format';
 
 afterEach(() => setLang('en'));
@@ -34,9 +34,9 @@ describe('fmtBytes', () => {
     expect(fmtBytes(0)).toBe('0 B');
     expect(fmtBytes(1023)).toBe('1023 B');
   });
-  it('large sizes add megabytes, with locale digit grouping', () => {
+  it('large sizes add megabytes, with locale digit grouping', async () => {
     expect(fmtBytes(1048576)).toBe('1,048,576 B (1.00 MB)');
-    setLang('ru');
+    await useLang('ru');
     expect(fmtBytes(1048576)).toMatch(/^1\s048\s576 Б \(1\.00 МБ\)$/);
   });
 });

@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "MP4 Metadata Viewer"
+  },
+  "extDescription": {
+    "message": "Leser og viser alle metadata i MP4-, MOV-, M4A- og 3GP-filer lokalt, uten å laste dem opp noe sted."
+  },
+  "actionTitle": {
+    "message": "Åpne MP4 Metadata Viewer"
+  }
+}

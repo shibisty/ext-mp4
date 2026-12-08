@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "MP4 Metadata Viewer"
+  },
+  "extDescription": {
+    "message": "Lokāli nolasa un parāda visus MP4, MOV, M4A un 3GP failu metadatus, nekur tos neaugšupielādējot."
+  },
+  "actionTitle": {
+    "message": "Atvērt MP4 Metadata Viewer"
+  }
+}

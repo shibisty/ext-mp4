@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "MP4 Metadata Viewer"
+  },
+  "extDescription": {
+    "message": "Odczytuje i pokazuje wszystkie metadane plików MP4, MOV, M4A i 3GP lokalnie, bez wysyłania ich gdziekolwiek."
+  },
+  "actionTitle": {
+    "message": "Otwórz MP4 Metadata Viewer"
+  }
+}

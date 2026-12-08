@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { setLang } from '../src/i18n';
+import { setLang, useLang } from '../src/i18n';
 import { parseFile } from '../src/parser';
 import { sampleBytes } from '../src/sample/demo';
 import { buildSummary } from '../src/viewer/summary';
@@ -69,7 +69,7 @@ describe('buildSummary: the built-in sample', () => {
   afterEach(() => setLang('en'));
 
   it('color comes from the colr data, not from translated labels', async () => {
-    setLang('ru');
+    await useLang('ru');
     const s = buildSummary(await parseFile(asBlob(sampleBytes())), file);
     const video = rowsOf(s.sections[2]);
     expect(s.sections[2].title).toBe('Дорожка 1 — Видео');

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { setLang } from '../src/i18n';
+import { setLang, useLang } from '../src/i18n';
 import { findFirst, flatten, isLikelyMp4, parseFile } from '../src/parser';
 import type { BoxNode } from '../src/parser';
 import {
@@ -190,7 +190,7 @@ describe('parseFile in another language', () => {
   afterEach(() => setLang('en'));
 
   it('field labels and values follow the UI language', async () => {
-    setLang('uk');
+    await useLang('uk');
     const nodes = await parseFile(asBlob(sampleMp4({ withTags: true })));
     expect(one(nodes, 'mvhd').fields['Тривалість']).toBe('0:00:10.000 (10.000 с)');
     expect(one(nodes, 'trkn').label).toBe('Номер треку');

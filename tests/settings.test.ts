@@ -48,20 +48,20 @@ describe('load / save', () => {
   it('ignores broken JSON and invalid values, keeping valid ones', () => {
     localStorage.setItem(SETTINGS_KEY, '{oops');
     expect(loadSettings()).toEqual(defaultSettings());
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ lang: 'de', a11y: { textSize: 7, contrast: 'yes', focusRing: true } }));
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ lang: 'xx', a11y: { textSize: 7, contrast: 'yes', focusRing: true } }));
     expect(loadSettings()).toEqual({ ...defaultSettings(), a11y: { ...defaultSettings().a11y, focusRing: true } });
   });
 });
 
 describe('applySettings', () => {
-  it('sets classes, the text scale and the language', () => {
-    applySettings({ lang: 'ru', a11y: { textSize: 1.5, contrast: true, readableFont: false, reduceMotion: true, focusRing: true } });
+  it('sets classes, the text scale and the language', async () => {
+    await applySettings({ lang: 'ru', a11y: { textSize: 1.5, contrast: true, readableFont: false, reduceMotion: true, focusRing: true } });
     expect(html.style.getPropertyValue('--fs')).toBe('1.5');
     expect([...html.classList].sort()).toEqual(['fr', 'hc', 'rm']);
     expect(getLang()).toBe('ru');
     expect(html.lang).toBe('ru');
 
-    applySettings(defaultSettings());
+    await applySettings(defaultSettings());
     expect(html.className).toBe('');
     expect(html.style.getPropertyValue('--fs')).toBe('1');
   });

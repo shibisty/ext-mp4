@@ -2,7 +2,7 @@
  * Screen tour: highlights one part of the page at a time and explains it in a card.
  *
  * - The highlight is a "hole" cut by a large box-shadow; the card sits next to it.
- * - Keys: → or Enter next, ← back, Esc leave. Tab stays inside the card.
+ * - Keys: → or Enter next, ← back (mirrored in right-to-left languages), Esc leave. Tab stays inside the card.
  * - Steps whose target is missing or hidden are skipped.
  */
 import { t } from '../i18n';
@@ -117,9 +117,12 @@ export function startTour(steps: readonly TourStep[]): TourHandle {
 
   function onKey(e: KeyboardEvent): void {
     // Capture phase: the page's own keys do not run while the tour is open.
+    // In right-to-left languages the arrows are mirrored: ← is "next".
+    const rtl = document.documentElement.dir === 'rtl';
+    const fwd = rtl ? 'ArrowLeft' : 'ArrowRight', bwd = rtl ? 'ArrowRight' : 'ArrowLeft';
     if (e.key === 'Escape') { e.preventDefault(); handle.close(); }
-    else if (e.key === 'ArrowRight' || (e.key === 'Enter' && e.target === btnNext)) { e.preventDefault(); void handle.next(); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); void handle.back(); }
+    else if (e.key === fwd || (e.key === 'Enter' && e.target === btnNext)) { e.preventDefault(); void handle.next(); }
+    else if (e.key === bwd) { e.preventDefault(); void handle.back(); }
     else if (e.key === 'Tab') {
       const items = [btnClose, btnBack, btnNext].filter(b => !b.disabled);
       const pos = items.indexOf(document.activeElement as HTMLButtonElement);

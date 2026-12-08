@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "MP4 Metadata Viewer"
+  },
+  "extDescription": {
+    "message": "MP4, MOV, M4A, 3GP 파일의 모든 메타데이터를 업로드 없이 로컬에서 읽고 보여 줍니다."
+  },
+  "actionTitle": {
+    "message": "MP4 Metadata Viewer 열기"
+  }
+}

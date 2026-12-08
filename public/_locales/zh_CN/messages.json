@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "MP4 Metadata Viewer"
+  },
+  "extDescription": {
+    "message": "在本地读取并显示 MP4、MOV、M4A 和 3GP 文件的全部元数据，不会上传到任何地方。"
+  },
+  "actionTitle": {
+    "message": "打开 MP4 Metadata Viewer"
+  }
+}

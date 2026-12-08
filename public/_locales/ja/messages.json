@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "MP4 Metadata Viewer"
+  },
+  "extDescription": {
+    "message": "MP4、MOV、M4A、3GP ファイルのメタデータをすべてローカルで読み取って表示します。ファイルはどこにもアップロードされません。"
+  },
+  "actionTitle": {
+    "message": "MP4 Metadata Viewer を開く"
+  }
+}

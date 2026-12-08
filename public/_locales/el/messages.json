@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "MP4 Metadata Viewer"
+  },
+  "extDescription": {
+    "message": "Διαβάζει και εμφανίζει τοπικά όλα τα μεταδεδομένα αρχείων MP4, MOV, M4A και 3GP, χωρίς να τα ανεβάζει πουθενά."
+  },
+  "actionTitle": {
+    "message": "Άνοιγμα του MP4 Metadata Viewer"
+  }
+}

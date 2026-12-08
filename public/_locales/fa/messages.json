@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "MP4 Metadata Viewer"
+  },
+  "extDescription": {
+    "message": "همهٔ فرادادهٔ فایل‌های MP4،‏ MOV،‏ M4A و 3GP را به‌صورت محلی می‌خواند و نمایش می‌دهد، بدون بارگذاری در هیچ جا."
+  },
+  "actionTitle": {
+    "message": "باز کردن MP4 Metadata Viewer"
+  }
+}

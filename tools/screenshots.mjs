@@ -130,6 +130,23 @@ try {
   await page.selectOption('#lang', 'uk');
   await page.waitForFunction(() => document.querySelector('#out .card h3')?.textContent === 'Файл');
   await shot(page, 'ukrainian');
+  await page.selectOption('#lang', 'ar');
+  await page.waitForFunction(() => document.documentElement.dir === 'rtl' && document.querySelector('#out .card h3')?.textContent === 'الملف');
+  await shot(page, 'arabic');
+
+  // Every language loads its dictionary, sets <html lang dir> and translates the page.
+  const langs = await page.$$eval('#lang option', os => os.map(o => o.value).filter(v => v !== 'auto'));
+  assert.equal(langs.length, 54);
+  for (const l of langs) {
+    await page.selectOption('#lang', l);
+    const tag = l === 'en' ? 'en-US' : l === 'no' ? 'nb-NO' : l.replace('_', '-');
+    await page.waitForFunction(want => document.documentElement.lang === want, tag);
+    const { dir, pick } = await page.evaluate(() => ({ dir: document.documentElement.dir, pick: document.querySelector('#pick')?.textContent }));
+    assert.equal(dir, ['ar', 'fa', 'he'].includes(l) ? 'rtl' : 'ltr', `${l}: dir`);
+    if (!l.startsWith('en')) assert.notEqual(pick, 'Choose files', `${l}: #pick is not translated`);
+  }
+  log('all', langs.length, 'languages load');
+
   await page.selectOption('#lang', 'ru');
   await page.waitForFunction(() => document.querySelector('#out .card h3')?.textContent === 'Файл' && document.documentElement.lang === 'ru');
   assert.equal(await page.textContent('#pick'), 'Выбрать файлы');

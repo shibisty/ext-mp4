@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "MP4 Metadata Viewer"
+  },
+  "extDescription": {
+    "message": "Loeb ja kuvab kõik MP4-, MOV-, M4A- ja 3GP-failide metaandmed kohalikult, ilma neid kuhugi üles laadimata."
+  },
+  "actionTitle": {
+    "message": "Ava MP4 Metadata Viewer"
+  }
+}

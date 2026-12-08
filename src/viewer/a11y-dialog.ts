@@ -41,9 +41,11 @@ export function openA11yDialog(opts: A11yDialogOptions = {}): Promise<void> {
     const prev = settings;
     settings = { ...settings, ...patch, a11y: { ...settings.a11y, ...patch.a11y } };
     saveSettings(settings);
-    applySettings(settings);
+    const applied = applySettings(settings);
     opts.onChange?.(settings, prev);
-    if (settings.lang !== prev.lang) build(); // the dialog itself is in the new language now
+    // The dialog itself switches to the new language once its dictionary is loaded.
+    if (settings.lang !== prev.lang) void applied.then(() => { build(); (dialog.querySelector('#a11yLang') as HTMLElement | null)?.focus(); });
+    return applied;
   };
 
   function build(): void {
@@ -51,16 +53,16 @@ export function openA11yDialog(opts: A11yDialogOptions = {}): Promise<void> {
     const lang = el('select', { id: 'a11yLang' },
       el('option', { value: 'auto', selected: settings.lang === 'auto' }, t('Automatic (browser language)')),
       LANGS.map(l => el('option', { value: l, selected: settings.lang === l, lang: l }, LANG_NAMES[l])));
-    lang.addEventListener('change', () => update({ lang: lang.value as LangPref }));
+    lang.addEventListener('change', () => void update({ lang: lang.value as LangPref }));
 
     const size = el('select', { id: 'a11ySize' },
       TEXT_SIZES.map(v => el('option', { value: String(v), selected: a.textSize === v }, `${Math.round(v * 100)}%`)));
-    size.addEventListener('change', () => update({ a11y: { textSize: Number(size.value) } }));
+    size.addEventListener('change', () => void update({ a11y: { textSize: Number(size.value) } }));
 
     const checks = CHECKS.map(([key, label, hint]) => {
       const id = `a11y-${key}`;
       const box = el('input', { type: 'checkbox', id, checked: a[key], attrs: { 'aria-describedby': `${id}-hint` } });
-      box.addEventListener('change', () => update({ a11y: { [key]: box.checked } as Partial<A11ySettings> }));
+      box.addEventListener('change', () => void update({ a11y: { [key]: box.checked } as Partial<A11ySettings> }));
       return el('div', { class: 'check' }, box,
         el('label', { htmlFor: id }, t(label)),
         el('p', { id: `${id}-hint`, class: 'hint' }, t(hint)));
@@ -70,7 +72,7 @@ export function openA11yDialog(opts: A11yDialogOptions = {}): Promise<void> {
     const reset = el('button', { type: 'button', textContent: t('Reset') });
     reset.addEventListener('click', () => {
       const d = defaultSettings();
-      update({ a11y: d.a11y });
+      void update({ a11y: d.a11y });
       build();
       (dialog.querySelector('#a11ySize') as HTMLElement | null)?.focus();
     });

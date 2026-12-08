@@ -1,6 +1,6 @@
 {
   "name": "mp4-metadata-viewer",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "Chrome extension that reads and shows all metadata of MP4 / MOV / M4A / 3GP files locally.",

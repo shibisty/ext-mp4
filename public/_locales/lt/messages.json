@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "MP4 Metadata Viewer"
+  },
+  "extDescription": {
+    "message": "Vietoje perskaito ir parodo visus MP4, MOV, M4A ir 3GP failų metaduomenis, niekur jų neįkeldamas."
+  },
+  "actionTitle": {
+    "message": "Atidaryti MP4 Metadata Viewer"
+  }
+}

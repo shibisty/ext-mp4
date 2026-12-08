@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "MP4 Metadata Viewer"
+  },
+  "extDescription": {
+    "message": "Helyben beolvassa és megjeleníti az MP4, MOV, M4A és 3GP fájlok összes metaadatát, feltöltés nélkül."
+  },
+  "actionTitle": {
+    "message": "MP4 Metadata Viewer megnyitása"
+  }
+}
