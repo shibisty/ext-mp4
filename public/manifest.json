@@ -1,8 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "MP4 Metadata Viewer",
-  "version": "1.0.0",
-  "description": "Читает и показывает все метаданные из .mp4 файлов (локально, без загрузки на сервер).",
-  "action": { "default_title": "MP4 Metadata Viewer" },
+  "name": "__MSG_extName__",
+  "short_name": "MP4 Metadata",
+  "version": "1.1.0",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
+  "action": { "default_title": "__MSG_actionTitle__" },
   "background": { "service_worker": "background.js", "type": "module" }
 }

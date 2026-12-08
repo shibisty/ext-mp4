@@ -1,22 +1,22 @@
-/* Полный разбор структуры MP4 / MOV / M4A / 3GP (ISO BMFF): дерево боксов + расшифровка известных. */
-import { parseBoxes } from './boxes';
-import { fmtBytes } from './format';
+/* Full structure parser for MP4 / MOV / M4A / 3GP (ISO BMFF): the box tree plus decoding of known boxes. */
+import { t } from '../i18n';
+import { mdatNote, parseBoxes } from './boxes';
 import { fourcc } from './reader';
 import type { BlobLike, BoxNode, FieldValue, ParseContext } from './types';
 
 export * from './types';
 export * from './format';
-export { AOT, DESC, HANDLERS, OTI, SFREQ } from './constants';
-export { parseBoxes } from './boxes';
+export { AOT, AVC_PROFILES, DESC, HANDLERS, MATRIX, OTI, PRIMARIES, SFREQ, TRANSFER } from './constants';
+export { codeName, parseBoxes, rangeName } from './boxes';
 
-/** Боксы больше этого не читаются в память (кроме mdat — он не читается вообще). */
+/** Boxes larger than this are not read into memory (mdat is never read at all). */
 export const MAX_BOX = 512 * 1024 * 1024;
 
 const ROOT_TYPES = ['ftyp', 'moov', 'mdat', 'moof', 'styp'];
 
 /**
- * Разбирает файл по корневым боксам, читая с диска только нужные куски:
- * mdat пропускается целиком, поэтому большие видео не загружаются в память.
+ * Parse a file root box by root box, reading only the parts that are needed:
+ * mdat is skipped entirely, so large videos are never loaded into memory.
  */
 export async function parseFile(file: BlobLike): Promise<BoxNode[]> {
   const ctx: ParseContext = { st: { keys: [], handler: null } };
@@ -35,20 +35,20 @@ export async function parseFile(file: BlobLike): Promise<BoxNode[]> {
       type, typeNum: head.getUint32(4), offset: o, size: bsize, headerSize: hdr, fields, children: [], data: {},
     });
     if (bsize < hdr) {
-      nodes.push(stub({ 'Ошибка': 'Некорректный размер бокса' }));
+      nodes.push(stub({ [t('Error')]: t('Invalid box size') }));
       break;
     }
     if (type === 'mdat') {
       const real = Math.min(bsize, size - o);
       nodes.push(stub({
-        'Данные': `${fmtBytes(real - hdr)} — содержимое кадров не читается`,
-        ...(o + bsize > size ? { 'Внимание': 'mdat обрезан: файл короче, чем заявлено в заголовке' } : {}),
+        [t('Data')]: mdatNote(real - hdr),
+        ...(o + bsize > size ? { [t('Warning')]: t('mdat is truncated: the file is shorter than its header says') } : {}),
       }));
     } else if (o + bsize > size) {
-      nodes.push(stub({ 'Ошибка': 'Бокс обрезан: файл короче, чем заявлено в заголовке' }));
+      nodes.push(stub({ [t('Error')]: t('The box is truncated: the file is shorter than its header says') }));
       break;
     } else if (bsize > MAX_BOX) {
-      nodes.push(stub({ 'Пропущено': 'Бокс слишком большой для чтения в память' }));
+      nodes.push(stub({ [t('Skipped')]: t('The box is too large to read into memory') }));
     } else {
       const dv = new DataView(await file.slice(o, o + bsize).arrayBuffer());
       nodes.push(...parseBoxes(dv, 0, bsize, o, ctx));
@@ -58,12 +58,12 @@ export async function parseFile(file: BlobLike): Promise<BoxNode[]> {
   return nodes;
 }
 
-/** Есть ли среди корневых боксов хотя бы один характерный для MP4 / MOV. */
+/** Whether at least one root box is typical of MP4 / MOV. */
 export function isLikelyMp4(nodes: readonly BoxNode[]): boolean {
   return nodes.some(n => ROOT_TYPES.includes(n.type));
 }
 
-/** Обход дерева в глубину (pre-order). */
+/** Depth-first (pre-order) tree walk. */
 export function walk(list: readonly BoxNode[], fn: (n: BoxNode) => void): void {
   for (const n of list) {
     fn(n);
@@ -71,14 +71,14 @@ export function walk(list: readonly BoxNode[], fn: (n: BoxNode) => void): void {
   }
 }
 
-/** Все узлы дерева одним списком. */
+/** All nodes of the tree as one list. */
 export function flatten(list: readonly BoxNode[]): BoxNode[] {
   const res: BoxNode[] = [];
   walk(list, n => res.push(n));
   return res;
 }
 
-/** Все потомки root (не включая сам root) с данным типом. */
+/** All descendants of root (not root itself) of the given type. */
 export function findAll(root: BoxNode, type: string): BoxNode[] {
   return flatten(root.children).filter(n => n.type === type);
 }

@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { setLang } from '../src/i18n';
 import { parseFile } from '../src/parser';
+import { sampleBytes } from '../src/sample/demo';
 import { buildSummary } from '../src/viewer/summary';
 import type { Section } from '../src/viewer/summary';
 import { asBlob, sampleMp4 } from './helpers/mp4';
@@ -11,52 +13,68 @@ describe('buildSummary', async () => {
   const nodes = await parseFile(asBlob(sampleMp4({ withTags: true })));
   const s = buildSummary(nodes, file);
 
-  it('разделы в нужном порядке', () => {
-    expect(s.sections.map(x => x.title)).toEqual(['Файл', 'Контейнер', 'Дорожка 1 — Видео', 'Дорожка 2 — Аудио']);
+  it('sections come in order', () => {
+    expect(s.sections.map(x => [x.kind, x.title])).toEqual([
+      ['file', 'File'], ['container', 'Container'], ['track', 'Track 1: Video'], ['track', 'Track 2: Audio'],
+    ]);
   });
 
-  it('файл и контейнер', () => {
-    expect(rowsOf(s.sections[0])).toMatchObject({ 'Имя': 'clip.mp4', 'Размер': '500 Б', 'MIME (по мнению браузера)': 'video/mp4' });
+  it('file and container', () => {
+    expect(rowsOf(s.sections[0])).toMatchObject({ Name: 'clip.mp4', Size: '500 B', 'MIME type (as the browser sees it)': 'video/mp4' });
     expect(rowsOf(s.sections[1])).toMatchObject({
-      'Основной бренд': 'isom', 'Длительность': '0:00:10.000 (10.000 с)', 'Корневые боксы': 'ftyp, free, moov, mdat',
+      'Major brand': 'isom', Duration: '0:00:10.000 (10.000 s)', 'Root boxes': 'ftyp, free, moov, mdat',
     });
-    expect(rowsOf(s.sections[1])).not.toHaveProperty('Фрагментированный MP4');
+    expect(rowsOf(s.sections[1])).not.toHaveProperty('Fragmented MP4');
   });
 
-  it('видеодорожка', () => {
+  it('video track', () => {
     expect(rowsOf(s.sections[2])).toMatchObject({
-      'Кодек': 'avc1 (avc1.640028)',
-      'Разрешение (кодек)': '1920 × 1080',
-      'Поворот': '0°',
-      'Кадров': 300,
-      'Частота кадров': '30.000 fps',
-      'Ключевых кадров': 5,
-      'Профиль H.264': 'High (100)',
-      'Уровень': '4.0',
-      'Средний битрейт (расчёт)': '1200 кбит/с',
+      Codec: 'avc1 (avc1.640028)',
+      'Resolution (codec)': '1920 × 1080',
+      Rotation: '0°',
+      Frames: 300,
+      'Frame rate': '30.000 fps',
+      'Key frames': 5,
+      'H.264 profile': 'High (100)',
+      Level: '4.0',
+      'Average bitrate (calculated)': '1200 kbit/s',
     });
   });
 
-  it('аудиодорожка', () => {
+  it('audio track', () => {
     expect(rowsOf(s.sections[3])).toMatchObject({
-      'Кодек': 'mp4a (AAC-LC)', 'Каналов': 2, 'Частота дискретизации': '48000 Гц', 'Битрейт (по esds)': '128 кбит/с', 'Язык': 'eng',
+      Codec: 'mp4a (AAC-LC)', Channels: 2, 'Sample rate': '48000 Hz', 'Bitrate (from esds)': '128 kbit/s', Language: 'eng',
     });
   });
 
-  it('теги', () => {
+  it('tags', () => {
     expect(s.tags.map(t => [t.label, t.values.map(v => v.text)])).toEqual([
-      ['Название', ['Тестовое видео']],
-      ['Программа-кодировщик', ['Lavf61.1.100']],
-      ['Номер трека', ['3 из 12']],
-      ['Обложка', ['изображение image/png, 7 Б']],
-      ['GPS-координаты', ['+50.4501+030.5234/']],
+      ['Title', ['Test video']],
+      ['Encoding software', ['Lavf61.1.100']],
+      ['Track number', ['3 of 12']],
+      ['Cover art', ['Image: image/png, 7 B']],
+      ['GPS coordinates', ['+50.4501+030.5234/']],
     ]);
     expect(s.tags[3].values[0].image?.mime).toBe('image/png');
     expect(s.xmp).toBeUndefined();
   });
 
-  it('файл без тегов', async () => {
+  it('a file without tags', async () => {
     const plain = buildSummary(await parseFile(asBlob(sampleMp4())), file);
     expect(plain.tags).toEqual([]);
+  });
+});
+
+describe('buildSummary: the built-in sample', () => {
+  afterEach(() => setLang('en'));
+
+  it('color comes from the colr data, not from translated labels', async () => {
+    setLang('ru');
+    const s = buildSummary(await parseFile(asBlob(sampleBytes())), file);
+    const video = rowsOf(s.sections[2]);
+    expect(s.sections[2].title).toBe('Дорожка 1 — Видео');
+    expect(video['Цвет']).toBe('1 — BT.709; 1 — BT.709; 1 — BT.709; ограниченный (limited)');
+    expect(video['Частота кадров']).toBe('30.000 кадр/с');
+    expect(s.tags.map(t => t.label)).toContain('Обложка');
   });
 });

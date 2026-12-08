@@ -1,4 +1,4 @@
-/** Значение поля, отображаемого в таблице бокса. */
+/** Value of a field shown in a box table. */
 export type FieldValue = string | number;
 
 export interface BoxImage {
@@ -7,8 +7,8 @@ export interface BoxImage {
 }
 
 /**
- * Машиночитаемые данные бокса. Набор полей зависит от типа бокса,
- * поэтому все поля необязательны.
+ * Machine-readable box data. The set of fields depends on the box type,
+ * so every field is optional.
  */
 export interface BoxData {
   // ftyp / styp
@@ -34,11 +34,11 @@ export interface BoxData {
   // hdlr
   handler?: string;
   name?: string;
-  // таблицы сэмплов
+  // sample tables
   samples?: number;
   count?: number;
   total?: number;
-  // кодеки
+  // codecs
   format?: string;
   compressor?: string;
   depth?: number;
@@ -69,32 +69,34 @@ export interface BoxData {
   avg?: number;
   maxCLL?: number;
   maxFALL?: number;
-  // теги
+  // XMP
+  isXmp?: boolean;
+  // tags
   place?: string;
   value?: string;
   text?: string;
 }
 
 export interface BoxNode {
-  /** FourCC типа бокса. */
+  /** Box type FourCC. */
   type: string;
-  /** Тип как 32-битное число (нужно для ключей QuickTime `keys`). */
+  /** Type as a 32-bit number (needed for QuickTime `keys` indices). */
   typeNum: number;
-  /** Абсолютное смещение бокса в файле. */
+  /** Absolute offset of the box in the file. */
   offset: number;
   size: number;
   headerSize: number;
-  /** Человекочитаемые поля для таблицы. */
+  /** Human-readable fields for the table, in the UI language at parse time. */
   fields: Record<string, FieldValue>;
   children: BoxNode[];
   data: BoxData;
   uuid?: string;
-  /** Текстовое содержимое (XMP, printable-данные). */
+  /** Text content (XMP, printable data). */
   text?: string;
   image?: BoxImage;
-  /** Подпись тега (для элементов ilst / udta). */
+  /** Tag label (ilst / udta items). */
   label?: string;
-  /** Альтернативное отображение типа (например `#3` для ключей QuickTime). */
+  /** Alternative type display (for example `#3` for QuickTime keys). */
   typeDisplay?: string;
   isTag?: boolean;
 }
@@ -114,7 +116,7 @@ export interface ParseContext {
   itemType?: string;
 }
 
-/** Минимум от File/Blob, который нужен парсеру. */
+/** The part of File/Blob the parser needs. */
 export interface BlobLike {
   readonly size: number;
   slice(start?: number, end?: number): { arrayBuffer(): Promise<ArrayBuffer> };

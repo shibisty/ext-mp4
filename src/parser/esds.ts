@@ -5,14 +5,14 @@ export interface EsdsInfo {
   streamType?: number;
   maxBitrate?: number;
   avgBitrate?: number;
-  /** Audio object type из AudioSpecificConfig. */
+  /** Audio object type from the AudioSpecificConfig. */
   aot?: number;
-  /** Индекс частоты дискретизации (см. SFREQ). */
+  /** Sampling frequency index (see SFREQ). */
   sfi?: number;
   chan?: number;
 }
 
-/** Разбор MPEG-4 дескрипторов в `esds` (s — начало тела full box, e — конец). */
+/** Parse the MPEG-4 descriptors of an `esds` box (s: start of the full box body, e: its end). */
 export function parseEsds(dv: DataView, s: number, e: number): EsdsInfo {
   const out: EsdsInfo = {};
   try {
@@ -28,7 +28,7 @@ export function parseEsds(dv: DataView, s: number, e: number): EsdsInfo {
     };
     while (r.o < e) {
       const tag = r.u8(), len = rdLen(), end = Math.min(r.o + len, e);
-      if (tag === 3) { // ES_Descriptor — вложенные дескрипторы идут сразу после заголовка
+      if (tag === 3) { // ES_Descriptor: nested descriptors follow right after its header
         r.u16();
         const fl = r.u8();
         if (fl & 0x80) r.u16();
@@ -53,7 +53,7 @@ export function parseEsds(dv: DataView, s: number, e: number): EsdsInfo {
       r.o = end;
     }
   } catch {
-    /* усечённый дескриптор — возвращаем то, что успели прочитать */
+    /* truncated descriptor: return what was read so far */
   }
   return out;
 }

@@ -5,11 +5,11 @@ import { resolve } from 'node:path';
 const root = import.meta.dirname;
 
 /**
- * Сборка расширения:
- *  - viewer.html  → dist/viewer.html + dist/assets/*  (страница просмотра)
- *  - src/background.ts → dist/background.js           (service worker, имя фиксировано — на него ссылается manifest.json)
- *  - public/manifest.json копируется в dist как есть.
- * Загрузить в Chrome: chrome://extensions → «Загрузить распакованное» → папка dist.
+ * Extension build:
+ *  - viewer.html       → dist/viewer.html + dist/assets/*  (the viewer page)
+ *  - src/background.ts → dist/background.js                (service worker; fixed name, manifest.json points to it)
+ *  - public/ (manifest.json, _locales) is copied to dist as is.
+ * Load in Chrome: chrome://extensions → "Load unpacked" → the dist folder.
  */
 export default defineConfig(({ mode }) => ({
   base: './',
@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => ({
     target: 'chrome110',
     sourcemap: mode === 'development',
     minify: mode !== 'development',
-    modulePreload: false, // inline-полифилл preload не нужен и нарушает CSP расширения
+    modulePreload: false, // the inline preload polyfill is not needed and breaks the extension CSP
     rollupOptions: {
       input: {
         viewer: resolve(root, 'viewer.html'),
@@ -35,6 +35,6 @@ export default defineConfig(({ mode }) => ({
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'node',
-    coverage: { include: ['src/**/*.ts'], exclude: ['src/background.ts', 'src/viewer/main.ts'] },
+    coverage: { include: ['src/**/*.ts'], exclude: ['src/background.ts', 'src/viewer/main.ts', 'src/i18n/ru.ts', 'src/i18n/uk.ts'] },
   },
 }));

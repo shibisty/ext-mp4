@@ -1,5 +1,8 @@
-/* Сводка по файлу: чистые функции без DOM, чтобы их было легко тестировать. */
-import { AOT, HANDLERS, OTI, findFirst, flatten, fmtBytes, fmtDate, fmtDur } from '../parser';
+/* File summary: pure functions with no DOM, so they are easy to test. */
+import { locale, t } from '../i18n';
+import {
+  AOT, AVC_PROFILES, HANDLERS, MATRIX, OTI, PRIMARIES, TRANSFER, codeName, findFirst, flatten, fmtBytes, fmtDate, fmtDur, rangeName,
+} from '../parser';
 import type { BoxImage, BoxNode } from '../parser';
 import type { Row } from './dom';
 
@@ -10,7 +13,10 @@ export interface FileInfo {
   lastModified: number;
 }
 
+export type SectionKind = 'file' | 'container' | 'track';
+
 export interface Section {
+  kind: SectionKind;
   title: string;
   rows: Row[];
 }
@@ -31,41 +37,44 @@ export interface Summary {
   xmp?: string;
 }
 
+const kbps = (bps: number): string => t('{n} kbit/s', { n: Math.round(bps / 1000) });
+
 export function fileSection(file: FileInfo): Section {
   return {
-    title: 'Файл',
+    kind: 'file',
+    title: t('File'),
     rows: [
-      ['Имя', file.name],
-      ['Размер', fmtBytes(file.size)],
-      ['MIME (по мнению браузера)', file.type || '—'],
-      ['Изменён (файловая система)', new Date(file.lastModified).toLocaleString('ru-RU')],
+      [t('Name'), file.name],
+      [t('Size'), fmtBytes(file.size)],
+      [t('MIME type (as the browser sees it)'), file.type || '—'],
+      [t('Modified (file system)'), new Date(file.lastModified).toLocaleString(locale())],
     ],
   };
 }
 
 export function containerSection(nodes: readonly BoxNode[]): Section {
   const flat = flatten(nodes);
-  const first = (t: string) => flat.find(n => n.type === t);
+  const first = (type: string) => flat.find(n => n.type === type);
   const ftyp = first('ftyp'), mvhd = first('mvhd');
   const rows: Row[] = [];
   if (ftyp) {
     const d = ftyp.data;
-    rows.push(['Основной бренд', d.major], ['Минорная версия', d.minor], ['Совместимые бренды', d.compat?.join(', ')]);
+    rows.push([t('Major brand'), d.major], [t('Minor version'), d.minor], [t('Compatible brands'), d.compat?.join(', ')]);
   }
   if (mvhd) {
     const d = mvhd.data;
     rows.push(
-      ['Длительность', fmtDur((d.duration ?? NaN) / (d.timescale ?? NaN))],
-      ['Создан', fmtDate(d.created)],
-      ['Изменён', fmtDate(d.modified)],
+      [t('Duration'), fmtDur((d.duration ?? NaN) / (d.timescale ?? NaN))],
+      [t('Created'), fmtDate(d.created)],
+      [t('Modified'), fmtDate(d.modified)],
       ['Timescale', d.timescale],
-      ['Дорожек (по mvhd: следующий ID)', d.nextTrack],
+      [t('Next track ID (from mvhd)'), d.nextTrack],
     );
   }
   const moofs = flat.filter(n => n.type === 'moof').length;
-  if (moofs) rows.push(['Фрагментированный MP4', `да, фрагментов: ${moofs}`]);
-  rows.push(['Корневые боксы', nodes.map(n => n.type).join(', ')]);
-  return { title: 'Контейнер', rows };
+  if (moofs) rows.push([t('Fragmented MP4'), t('yes, fragments: {n}', { n: moofs })]);
+  rows.push([t('Root boxes'), nodes.map(n => n.type).join(', ')]);
+  return { kind: 'container', title: t('Container'), rows };
 }
 
 function codecLabel(entry: BoxNode): string {
@@ -84,45 +93,51 @@ export function trackSection(tr: BoxNode, index: number): Section {
   const stts = findFirst(tr, 'stts'), stsz = findFirst(tr, 'stsz'), stss = findFirst(tr, 'stss');
   const h = hdlr?.data.handler ?? '?';
   const r: Row[] = [];
-  if (tkhd) r.push(['ID дорожки', tkhd.data.id], ['Включена', tkhd.data.enabled ? 'да' : 'нет']);
-  if (hdlr) r.push(['Имя обработчика', hdlr.data.name]);
+  if (tkhd) r.push([t('Track ID'), tkhd.data.id], [t('Enabled'), tkhd.data.enabled ? t('yes') : t('no')]);
+  if (hdlr) r.push([t('Handler name'), hdlr.data.name]);
   let dur: number | null = null;
   if (mdhd) {
     dur = (mdhd.data.duration ?? NaN) / (mdhd.data.timescale ?? NaN);
-    r.push(['Язык', mdhd.data.lang], ['Длительность', fmtDur(dur)], ['Создана', fmtDate(mdhd.data.created)]);
+    r.push([t('Language'), mdhd.data.lang], [t('Duration'), fmtDur(dur)], [t('Created'), fmtDate(mdhd.data.created)]);
   }
   if (entry) {
     const d = entry.data;
     const esds = findFirst(entry, 'esds'), avc = findFirst(entry, 'avcC');
-    r.push(['Кодек', codecLabel(entry)]);
+    r.push([t('Codec'), codecLabel(entry)]);
     if (h === 'vide') {
-      r.push(['Разрешение (кодек)', `${d.width} × ${d.height}`]);
-      if (tkhd) r.push(['Разрешение (отображение)', `${tkhd.data.width} × ${tkhd.data.height}`], ['Поворот', tkhd.data.rotation + '°']);
+      r.push([t('Resolution (codec)'), `${d.width} × ${d.height}`]);
+      if (tkhd) r.push([t('Resolution (display)'), `${tkhd.data.width} × ${tkhd.data.height}`], [t('Rotation'), tkhd.data.rotation + '°']);
       const pasp = findFirst(entry, 'pasp');
-      if (pasp) r.push(['Пиксельное соотношение', `${pasp.data.h}:${pasp.data.v}`]);
+      if (pasp) r.push([t('Pixel aspect ratio'), `${pasp.data.h}:${pasp.data.v}`]);
       const colr = findFirst(entry, 'colr');
-      if (colr && colr.fields['Primaries']) {
-        const f = colr.fields;
-        r.push(['Цвет', `${f['Primaries']}; ${f['Transfer']}; ${f['Matrix']}${f['Диапазон'] ? '; ' + f['Диапазон'] : ''}`]);
+      if (colr && colr.data.primaries != null) {
+        const c = colr.data;
+        const parts = [codeName(c.primaries ?? 0, PRIMARIES), codeName(c.transfer ?? 0, TRANSFER), codeName(c.matrix ?? 0, MATRIX)];
+        if (c.fullRange != null) parts.push(rangeName(c.fullRange));
+        r.push([t('Color'), parts.join('; ')]);
       }
       const clli = findFirst(entry, 'clli');
-      if (clli) r.push(['HDR MaxCLL / MaxFALL', `${clli.data.maxCLL} / ${clli.data.maxFALL} нит`]);
-      if (stts && dur) r.push(['Кадров', stts.data.samples], ['Частота кадров', ((stts.data.samples ?? 0) / dur).toFixed(3) + ' fps']);
-      if (stss) r.push(['Ключевых кадров', stss.data.count]);
-      if (avc) r.push(['Профиль H.264', avc.fields['Профиль']], ['Уровень', avc.fields['Уровень']]);
+      if (clli) r.push([t('HDR MaxCLL / MaxFALL'), t('{cll} / {fall} nits', { cll: clli.data.maxCLL ?? 0, fall: clli.data.maxFALL ?? 0 })]);
+      if (stts && dur) r.push([t('Frames'), stts.data.samples], [t('Frame rate'), t('{n} fps', { n: ((stts.data.samples ?? 0) / dur).toFixed(3) })]);
+      if (stss) r.push([t('Key frames'), stss.data.count]);
+      if (avc && avc.data.profile != null) {
+        const p = avc.data.profile;
+        r.push([t('H.264 profile'), `${AVC_PROFILES[p] || p} (${p})`], [t('Level'), ((avc.data.level ?? 0) / 10).toFixed(1)]);
+      }
     } else if (h === 'soun') {
-      r.push(['Каналов', d.channels], ['Частота дискретизации', d.sampleRate + ' Гц'], ['Бит на сэмпл', d.sampleSize]);
-      if (esds && esds.data.avgBitrate) r.push(['Битрейт (по esds)', Math.round(esds.data.avgBitrate / 1000) + ' кбит/с']);
+      r.push([t('Channels'), d.channels], [t('Sample rate'), t('{n} Hz', { n: d.sampleRate ?? 0 })], [t('Bits per sample'), d.sampleSize]);
+      if (esds && esds.data.avgBitrate) r.push([t('Bitrate (from esds)'), kbps(esds.data.avgBitrate)]);
     }
   }
   if (stsz && dur) {
     const total = stsz.data.total ?? 0;
-    r.push(['Размер данных дорожки', fmtBytes(total)], ['Средний битрейт (расчёт)', Math.round((total * 8) / dur / 1000) + ' кбит/с']);
+    r.push([t('Track data size'), fmtBytes(total)], [t('Average bitrate (calculated)'), kbps((total * 8) / dur)]);
   }
-  return { title: `Дорожка ${index + 1} — ${HANDLERS[h] || h}`, rows: r };
+  const kind = HANDLERS[h] ? t(HANDLERS[h]) : h;
+  return { kind: 'track', title: t('Track {n}: {kind}', { n: index + 1, kind }), rows: r };
 }
 
-/** Теги из ilst / udta / loci: у элемента ilst значения лежат в дочерних `data`. */
+/** Tags from ilst / udta / loci. The values of an ilst item are in its `data` children. */
 export function collectTags(nodes: readonly BoxNode[]): TagRow[] {
   return flatten(nodes)
     .filter(n => n.isTag)
@@ -133,7 +148,7 @@ export function collectTags(nodes: readonly BoxNode[]): TagRow[] {
 }
 
 export function findXmp(nodes: readonly BoxNode[]): string | undefined {
-  return flatten(nodes).find(n => n.text && n.fields['Формат'] === 'XMP (XML)')?.text;
+  return flatten(nodes).find(n => n.data.isXmp && n.text)?.text;
 }
 
 export function buildSummary(nodes: readonly BoxNode[], file: FileInfo): Summary {
@@ -144,4 +159,3 @@ export function buildSummary(nodes: readonly BoxNode[], file: FileInfo): Summary
     xmp: findXmp(nodes),
   };
 }
-

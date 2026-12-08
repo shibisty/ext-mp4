@@ -1,10 +1,12 @@
+import { t } from '../i18n';
+
 const td8 = new TextDecoder('utf-8');
 const td16be = new TextDecoder('utf-16be');
 const td16le = new TextDecoder('utf-16le');
 
 export { td8, td16be };
 
-/** Последовательное чтение big-endian значений из DataView. */
+/** Sequential reader of big-endian values from a DataView. */
 export class Reader {
   constructor(
     readonly dv: DataView,
@@ -20,9 +22,9 @@ export class Reader {
   i64(): number { const v = Number(this.dv.getBigInt64(this.o)); this.o += 8; return v; }
   skip(n: number): this { this.o += n; return this; }
   cc(): string { const s = fourcc(this.dv, this.o); this.o += 4; return s; }
-  /** Фиксированная точка 16.16. */
+  /** 16.16 fixed point. */
   f1616(): number { return this.i32() / 65536; }
-  /** Фиксированная точка 8.8. */
+  /** 8.8 fixed point. */
   f88(): number { return this.i16() / 256; }
 }
 
@@ -32,7 +34,7 @@ export function fourcc(dv: DataView, o: number): string {
   return s;
 }
 
-/** Срез байтов без копирования (обрезается по границе DataView). */
+/** Byte view without copying, clamped to the DataView bounds. */
 export function bytes(dv: DataView, o: number, n: number): Uint8Array {
   o = Math.min(Math.max(0, o), dv.byteLength);
   n = Math.max(0, Math.min(n, dv.byteLength - o));
@@ -42,11 +44,11 @@ export function bytes(dv: DataView, o: number, n: number): Uint8Array {
 export function hex(dv: DataView, o: number, n: number, max = 64): string {
   const b = bytes(dv, o, Math.min(n, max));
   let s = Array.from(b, x => x.toString(16).padStart(2, '0')).join(' ');
-  if (n > max) s += ` … (ещё ${n - max} Б)`;
+  if (n > max) s += ' … ' + t('({n} more B)', { n: n - max });
   return s;
 }
 
-/** Похоже ли содержимое на текст (>92% печатаемых байтов). */
+/** Whether the bytes look like text (more than 92% printable). */
 export function printable(b: Uint8Array): boolean {
   if (!b.length) return false;
   let ok = 0;
@@ -54,7 +56,7 @@ export function printable(b: Uint8Array): boolean {
   return ok / b.length > 0.92;
 }
 
-/** Текст с учётом BOM (UTF-16 BE/LE), иначе UTF-8; хвостовые NUL обрезаются. */
+/** Text honoring a UTF-16 BE/LE BOM, otherwise UTF-8; trailing NULs are trimmed. */
 export function text(dv: DataView, o: number, n: number): string {
   const b = bytes(dv, o, n);
   let t: string;
@@ -72,11 +74,11 @@ export function uuidStr(dv: DataView, o: number): string {
 export interface Matrix {
   a: number; b: number; c: number; d: number;
   tx: number; ty: number;
-  /** Поворот в градусах, 0–359. */
+  /** Rotation in degrees, 0–359. */
   rotation: number;
 }
 
-/** Матрица трансформации 3×3 (9 × int32) из mvhd/tkhd. */
+/** 3×3 transformation matrix (9 × int32) from mvhd/tkhd. */
 export function matrix(r: Reader): Matrix {
   const m: number[] = [];
   for (let i = 0; i < 9; i++) m.push(r.i32());

@@ -1,19 +1,35 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MP4 Metadata Viewer</title>
+  <script type="module" src="/src/viewer/main.ts"></script>
 </head>
 <body>
-  <header>
-    <h1>MP4 Metadata Viewer</h1>
-    <p>Файл читается локально в браузере и никуда не отправляется.</p>
+  <a class="skip" href="#out" data-i18n="Skip to results">Skip to results</a>
+  <header class="top">
+    <div class="brand">
+      <h1 data-i18n="MP4 Metadata Viewer">MP4 Metadata Viewer</h1>
+      <p data-i18n="Files are read locally in your browser and are never uploaded.">Files are read locally in your browser and are never uploaded.</p>
+    </div>
+    <div class="tools">
+      <label for="lang" class="sr-only" data-i18n="Language">Language</label>
+      <select id="lang"></select>
+      <button id="btnA11y" type="button" class="icon" data-i18n-title="Accessibility settings" data-i18n-aria-label="Accessibility settings">Aa</button>
+      <button id="btnTour" type="button" class="icon" data-i18n-title="Tour of the screen" data-i18n-aria-label="Tour of the screen">?</button>
+    </div>
   </header>
-  <label id="drop" class="drop">
-    <input type="file" id="file" accept=".mp4,.m4v,.m4a,.mov,.3gp,.3g2,video/mp4,audio/mp4,video/quicktime" multiple hidden>
-    <span>Перетащите .mp4 сюда или нажмите, чтобы выбрать файл</span>
-  </label>
-  <main id="out"></main>
-  <script type="module" src="/src/viewer/main.ts"></script>
+  <section id="drop" class="drop" aria-labelledby="dropText">
+    <input type="file" id="file" class="sr-only" tabindex="-1" aria-hidden="true"
+      accept=".mp4,.m4v,.m4a,.mov,.3gp,.3g2,video/mp4,audio/mp4,video/quicktime" multiple>
+    <p id="dropText" data-i18n="Drop MP4, MOV, M4A or 3GP files here">Drop MP4, MOV, M4A or 3GP files here</p>
+    <div class="drop-btns">
+      <button id="pick" type="button" class="primary" data-i18n="Choose files">Choose files</button>
+      <button id="sample" type="button" data-i18n="Open a sample">Open a sample</button>
+    </div>
+  </section>
+  <div id="status" class="sr-only" role="status" aria-live="polite"></div>
+  <main id="out" tabindex="-1" data-i18n-aria-label="Results" aria-label="Results"></main>
 </body>
 </html>
